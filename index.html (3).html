@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マネージャー理解 | StockForce</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2ED;
+    --white: #FFFFFF;
+    --black: #1A1A1A;
+    --gray: #6B6B6B;
+    --border: #E0DDD6;
+    --accent: #C8763A;
+    --accent-light: #FAEEE4;
+    --green: #2D6A4F;
+    --green-light: #EAF3EE;
+    --red: #8B2E2E;
+    --red-light: #F9EEEE;
+    --purple: #3D3580;
+    --purple-light: #EEEDFE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--black); font-family: 'Noto Sans JP', sans-serif; font-size: 15px; line-height: 1.8; }
+
+  .nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 60px; display: flex; align-items: center; height: 52px; position: sticky; top: 0; z-index: 100; }
+  .nav-brand { font-size: 14px; font-weight: 700; color: var(--black); margin-right: 8px; white-space: nowrap; }
+  .nav-sub { font-size: 12px; color: var(--gray); margin-right: 28px; white-space: nowrap; }
+  .nav-items { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .nav-items::-webkit-scrollbar { display: none; }
+  .nav-item { font-size: 12px; color: var(--gray); text-decoration: none; padding: 6px 14px; border-radius: 20px; white-space: nowrap; transition: all 0.15s; }
+  .nav-item:hover { color: var(--black); background: var(--bg); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+
+  .hero { background: var(--bg); padding: 72px 60px 56px; max-width: 900px; margin: 0 auto; }
+  .hero-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); background: var(--accent-light); padding: 4px 12px; border-radius: 4px; margin-bottom: 24px; text-transform: uppercase; }
+  .hero-title { font-size: 44px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--black); margin-bottom: 24px; }
+  .hero-desc { font-size: 14px; color: var(--gray); line-height: 1.85; max-width: 620px; margin-bottom: 36px; }
+  .hero-meta { display: flex; gap: 36px; padding-top: 24px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .hero-meta-item { font-size: 12px; color: var(--gray); }
+  .hero-meta-item strong { color: var(--black); font-weight: 700; margin-right: 6px; }
+
+  .content { max-width: 900px; margin: 0 auto; padding: 0 60px 100px; }
+  .section { padding-top: 72px; }
+  .section-num { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
+  .section-title { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--black); margin-bottom: 28px; line-height: 1.3; }
+  .section-divider { border: none; border-top: 1px solid var(--border); margin-bottom: 28px; }
+
+  .role-box { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 28px 32px; margin-bottom: 16px; }
+  .role-quote { font-size: 18px; font-weight: 700; color: var(--black); line-height: 1.6; margin-bottom: 14px; }
+  .role-desc { font-size: 13px; color: var(--gray); line-height: 1.85; border-top: 1px solid var(--border); padding-top: 14px; }
+
+  .info-box { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; font-size: 13px; color: var(--gray); line-height: 1.8; margin-bottom: 20px; }
+  .info-box strong { color: var(--black); font-weight: 700; }
+
+  .needs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .need-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+  .need-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; text-transform: uppercase; }
+  .badge-eco { background: var(--green-light); color: var(--green); }
+  .badge-self { background: var(--purple-light); color: var(--purple); }
+  .badge-rel { background: #FEF3E2; color: #8B5A00; }
+  .need-title { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 10px; }
+  .need-item { font-size: 12px; color: var(--gray); line-height: 1.75; padding-left: 14px; position: relative; margin-bottom: 2px; }
+  .need-item::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .plain-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+  .plain-card .ptitle { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--black); margin-bottom: 12px; text-transform: uppercase; }
+  .plain-card .pitem { font-size: 12px; color: var(--gray); line-height: 1.75; padding-left: 14px; position: relative; margin-bottom: 2px; }
+  .plain-card .pitem::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+  .shift-box { background: var(--green-light); border: 1px solid #C0DFCE; border-left: 4px solid var(--green); border-radius: 0 10px 10px 0; padding: 20px 24px; margin-bottom: 16px; }
+  .shift-box .stitle { font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 10px; }
+  .shift-box .sitem { font-size: 12px; color: #1A4A35; line-height: 1.75; padding-left: 16px; position: relative; margin-bottom: 2px; }
+  .shift-box .sitem::before { content: '→'; position: absolute; left: 0; font-size: 10px; color: var(--green); top: 2px; }
+  .shift-arrow { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 12px; padding-top: 10px; border-top: 1px solid #C0DFCE; }
+
+  .action-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .ac { background: var(--white); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 0 0 12px 12px; padding: 22px; }
+  .ac-num { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
+  .ac-title { font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 10px; }
+  .ac-item { font-size: 12px; color: var(--gray); line-height: 1.75; padding-left: 14px; position: relative; margin-bottom: 2px; }
+  .ac-item::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+  .anti-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--red); text-transform: uppercase; margin: 24px 0 10px; }
+  .anti-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .anti-card { background: var(--red-light); border: 1px solid #EAC8C8; border-radius: 10px; padding: 16px 18px; }
+  .anti-card .atitle { font-size: 12px; font-weight: 700; color: var(--red); margin-bottom: 6px; line-height: 1.5; }
+  .anti-card .abody { font-size: 12px; color: #6B2222; line-height: 1.65; }
+  .result-box { background: var(--white); border: 1px solid #EAC8C8; border-left: 4px solid var(--red); border-radius: 0 8px 8px 0; padding: 12px 18px; font-size: 13px; font-weight: 700; color: var(--red); margin-top: 12px; }
+
+  .summary { background: var(--black); border-radius: 16px; padding: 44px 48px; margin-top: 72px; color: var(--white); }
+  .summary-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; }
+  .summary-title { font-size: 26px; font-weight: 700; margin-bottom: 28px; line-height: 1.3; }
+  .summary-pillars { display: flex; gap: 12px; margin-bottom: 28px; }
+  .pillar { flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 16px; text-align: center; }
+  .pillar-num { font-size: 20px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .pillar-txt { font-size: 12px; color: rgba(255,255,255,0.65); }
+  .summary-body { font-size: 14px; line-height: 1.9; color: rgba(255,255,255,0.65); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; }
+  .summary-body strong { color: var(--accent); font-weight: 700; }
+
+  .footer { border-top: 1px solid var(--border); padding: 24px 60px; display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto; }
+  .footer-brand { font-size: 14px; font-weight: 700; color: var(--black); }
+  .footer-note { font-size: 11px; color: var(--gray); letter-spacing: 0.04em; }
+
+  @media (max-width: 680px) {
+    .nav { padding: 0 20px; }
+    .hero, .content { padding-left: 24px; padding-right: 24px; }
+    .hero-title { font-size: 28px; }
+    .needs-grid, .action-cards, .anti-grid { grid-template-columns: 1fr; }
+    .two-col, .summary-pillars { grid-template-columns: 1fr; }
+    .summary { padding: 28px 20px; }
+    .footer { padding: 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">StockForce</span>
+  <span class="nav-sub">/ マネージャー理解</span>
+  <div class="nav-items">
+    <a href="#ch1" class="nav-item active">01 マネージャーの役割</a>
+    <a href="#ch2" class="nav-item">02 ライバーのニーズ</a>
+    <a href="#ch3" class="nav-item">03 離脱の構造</a>
+    <a href="#ch4" class="nav-item">04 主要アクション</a>
+    <a href="#ch5" class="nav-item">05 アンチパターン</a>
+    <a href="#summary" class="nav-item">まとめ</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Manager Guide</div>
+  <h1 class="hero-title">マネージャーを理解し、<br>ライバーの成長を設計する。</h1>
+  <p class="hero-desc">マネージャーの役割・ライバーのニーズ・離脱の構造・アンチパターンを体系的に整理したガイドです。上から下に読み進めるだけで「なぜ・何を・どうするか」が分かるように構成しています。</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><strong>対象:</strong>マネージャー候補 / 新人担当者</div>
+    <div class="hero-meta-item"><strong>チャプター数:</strong>全5章 + まとめ</div>
+    <div class="hero-meta-item"><strong>発行:</strong>StockForce</div>
+  </div>
+</div>
+
+<main class="content">
+
+  <section class="section" id="ch1">
+    <hr class="section-divider">
+    <div class="section-num">Section 01</div>
+    <h2 class="section-title">マネージャーの役割</h2>
+    <div class="role-box">
+      <div class="role-quote">「ライバーの目標達成のために、道筋（戦略）を策定、管理をし達成支援を行う」</div>
+      <div class="role-desc">管理するだけでなく、目標を決め、登り方を定め、一緒になってPDCAを回す存在。そして最終成果の責任者である。</div>
+    </div>
+  </section>
+
+  <section class="section" id="ch2">
+    <hr class="section-divider">
+    <div class="section-num">Section 02</div>
+    <h2 class="section-title">ライバーのニーズ — 3つの柱</h2>
+    <div class="info-box">人の幸福度は、以下3つの欲求が満たされることで高まると言われている。ライバーも例外ではない。</div>
+    <div class="needs-grid">
+      <div class="need-card">
+        <span class="need-badge badge-eco">① 経済的自由</span>
+        <div class="need-title">報酬・自由な働き方</div>
+        <div class="need-item">お金を稼ぎたいという欲求</div>
+        <div class="need-item">一般職より報酬を得やすい</div>
+        <div class="need-item">始める動機として最も強いケースが多い</div>
+        <div class="need-item">自由な時間・場所で働ける</div>
+      </div>
+      <div class="need-card">
+        <span class="need-badge badge-self">② 自己実現</span>
+        <div class="need-title">何者かになりたい</div>
+        <div class="need-item">雑誌掲載・ランウェイ・インフルエンサー志向</div>
+        <div class="need-item">憧れの世界に近づきたい欲求</div>
+        <div class="need-item">「ふわっとした動機」が多い</div>
+        <div class="need-item">欲求強度は比較的弱め</div>
+      </div>
+      <div class="need-card">
+        <span class="need-badge badge-rel">③ 人間関係</span>
+        <div class="need-title">楽しさ・つながり</div>
+        <div class="need-item">リスナーとの会話・交流</div>
+        <div class="need-item">他ライバーとのコラボ・仲間意識</div>
+        <div class="need-item">人を楽しませることが好き</div>
+        <div class="need-item">配信そのものを楽しめている状態</div>
+      </div>
+    </div>
+    <div class="info-box"><strong>欲求は相互に影響し合う</strong> — 特に「経済的自由」が満たされることで、心の余裕・人への還元・人間関係の安定につながりやすい。</div>
+  </section>
+
+  <section class="section" id="ch3">
+    <hr class="section-divider">
+    <div class="section-num">Section 03</div>
+    <h2 class="section-title">イベント起点ライバーの特徴と離脱理由</h2>
+    <div class="two-col">
+      <div class="plain-card">
+        <div class="ptitle">よくある構造</div>
+        <div class="pitem">目的：特定イベント（雑誌・プライズ）</div>
+        <div class="pitem">イベント達成 or 未達成</div>
+        <div class="pitem">その後の目標がなく、配信理由が消失</div>
+      </div>
+      <div class="plain-card">
+        <div class="ptitle">離脱しやすいケース</div>
+        <div class="pitem">自己実現欲求「だけ」で走っている</div>
+        <div class="pitem">イベント終了＝夢の終了</div>
+        <div class="pitem">ライブ配信自体の楽しさ・報酬価値を体感できていない</div>
+      </div>
+    </div>
+    <div class="shift-box">
+      <div class="stitle">継続するために必要な「欲求の乗り換え」</div>
+      <div class="sitem">ライブ配信は思ったより楽しい</div>
+      <div class="sitem">リスナー・仲間との交流が面白い</div>
+      <div class="sitem">想像以上に報酬が稼げる</div>
+      <div class="sitem">見た目・年齢・場所に縛られない</div>
+      <div class="sitem">個性や面白さが価値になる（特にTikTok LIVE）</div>
+      <div class="shift-arrow">→ 自己実現だけでなく「経済的自由・人間関係」の欲求へシフト</div>
+    </div>
+  </section>
+
+  <section class="section" id="ch4">
+    <hr class="section-divider">
+    <div class="section-num">Section 04</div>
+    <h2 class="section-title">マネージャーの主要アクション</h2>
+    <div class="action-cards">
+      <div class="ac">
+        <div class="ac-num">Action 01</div>
+        <div class="ac-title">魅力の言語化</div>
+        <div class="ac-item">ライブ配信の価値を具体的に伝える</div>
+        <div class="ac-item">成功体験を言語化してあげる</div>
+      </div>
+      <div class="ac">
+        <div class="ac-num">Action 02</div>
+        <div class="ac-title">自己肯定感の向上</div>
+        <div class="ac-item">配信を通じた成長・成果を認識させる</div>
+        <div class="ac-item">「できていること」を明確に伝える</div>
+      </div>
+      <div class="ac">
+        <div class="ac-num">Action 03</div>
+        <div class="ac-title">目標の再設計</div>
+        <div class="ac-item">イベント後も続く目標設定</div>
+        <div class="ac-item">次・その先のイベントを必ず提示</div>
+      </div>
+    </div>
+    <div class="info-box"><strong>イベント運用の注意点</strong> — 「1位になれる」だけを語らない。1位でもそうでなくても夢が終わらない設計をし、3ヶ月〜半年先までの導線を提示する。3欲求すべてを満たす視点を忘れない。</div>
+  </section>
+
+  <section class="section" id="ch5">
+    <hr class="section-divider">
+    <div class="section-num">Section 05</div>
+    <h2 class="section-title">アンチパターン</h2>
+    <div class="anti-label">パターン① — グリップ失敗</div>
+    <div class="anti-grid">
+      <div class="anti-card">
+        <div class="atitle">目標設定ができない＆熱量が上げられない</div>
+        <div class="abody">配信しない、または成功体験を得られない</div>
+      </div>
+      <div class="anti-card">
+        <div class="atitle">候補者に下手になりすぎる</div>
+        <div class="abody">配信ハードルを下げすぎて成功体験を詰めない → グリップできない</div>
+      </div>
+      <div class="anti-card">
+        <div class="atitle">配信フィードバックができていない</div>
+        <div class="abody">ライバーの自己否定状況を解消できず、離脱につながる</div>
+      </div>
+    </div>
+    <div class="result-box">⇒ グリップもできない。成功体験を見つけられず、自己効力感を高められていない。</div>
+
+    <div class="anti-label" style="margin-top:24px;">パターン② — インストール後の離脱</div>
+    <div class="anti-grid">
+      <div class="anti-card">
+        <div class="atitle">ライバーのせいにする</div>
+        <div class="abody">原因を外部に帰属させ、改善策を取らない</div>
+      </div>
+      <div class="anti-card">
+        <div class="atitle">体系的な知識がない</div>
+        <div class="abody">点での説明になり、全体像を伝えられない</div>
+      </div>
+      <div class="anti-card">
+        <div class="atitle">事例を知らない</div>
+        <div class="abody">説得力がなく、ライバーの信頼を得られない</div>
+      </div>
+    </div>
+    <div class="result-box">⇒ インストールしたもののライバーが動かない＆動けない事が多い</div>
+  </section>
+
+  <div class="summary" id="summary">
+    <div class="summary-tag">Summary</div>
+    <div class="summary-title">長く続くライバーをつくるために</div>
+    <div class="summary-pillars">
+      <div class="pillar"><div class="pillar-num">①</div><div class="pillar-txt">経済的自由</div></div>
+      <div class="pillar"><div class="pillar-num">②</div><div class="pillar-txt">自己実現</div></div>
+      <div class="pillar"><div class="pillar-num">③</div><div class="pillar-txt">人間関係</div></div>
+    </div>
+    <div class="summary-body">
+      イベントは<strong>入口であり、ゴールではない</strong>。ライブ配信というツールで3つの欲求すべてが満たされることを、マネージャーが<strong>理解し・伝え・設計する</strong>。<br><br>それが「長く続くライバー」を生む。
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">StockForce</div>
+  <div class="footer-note">Manager Training Guide — Confidential</div>
+</footer>
+
+</body>
+</html>
